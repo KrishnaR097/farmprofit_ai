@@ -19,7 +19,8 @@ app.use("/api/market/state-overview", require("./routes/marketOverview.routes"))
 
 
 app.get("/", (req, res) => {
-  res.send("AgriInsight backend running");
+  res.send("farmprofit_ai backend running");
 });
 
+app.use('/api/advisor', require('./routes/advisor.routes'));
 module.exports = app;

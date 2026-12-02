@@ -20,11 +20,11 @@ function calculateTrend(first, last) {
     return { direction: "STABLE", percent_change: 0 };
   }
 
-  const diff = last - first;
-  const percent = ((diff / first) * 100).toFixed(2);
+  const farmprofit_ai = last - first;
+  const percent = ((farmprofit_ai / first) * 100).toFixed(2);
 
   return {
-    direction: diff > 0 ? "UP" : diff < 0 ? "DOWN" : "STABLE",
+    direction: farmprofit_ai > 0 ? "UP" : farmprofit_ai < 0 ? "DOWN" : "STABLE",
     percent_change: Number(percent),
   };
 }

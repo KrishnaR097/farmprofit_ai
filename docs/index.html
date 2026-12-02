@@ -1,74 +1,731 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgriInsight - Smart Decision Support</title>
-  <link rel="stylesheet" href="css/index.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FarmProfit AI</title>
+<style>
+:root{--g9:#14532d;--g7:#166534;--g5:#16a34a;--g1:#dcfce7;--g0:#f0fdf4;--amber:#f59e0b;--red:#b91c1c;--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#f6f8f6;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Kannada","Noto Sans",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--g9);color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:1.35rem}header p{margin:2px 0 0;font-size:.85rem;opacity:.85}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.hbtns button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:.9rem}
+.hbtns button.on{background:#fff;color:var(--g9);font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2,.card h3{margin:0 0 10px;color:var(--g9)}
+.muted{color:var(--mut);font-size:.88rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.tile{background:var(--g0);border:1px solid var(--g1);border-radius:10px;padding:10px 12px}
+.tile .k{font-size:.78rem;color:var(--mut)}.tile .v{font-size:1.2rem;font-weight:700;color:var(--g9)}.tile .s{font-size:.78rem;color:var(--mut)}
+/* three-line (hamburger) menu */
+.left{display:flex;align-items:center;gap:12px}
+.burger{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:8px 11px;cursor:pointer;font-size:.9rem}
+.burger:hover{background:rgba(255,255,255,.22)}
+.burger .bars{display:inline-flex;flex-direction:column;gap:4px}
+.burger .bars i{display:block;width:20px;height:2px;background:#fff;border-radius:2px}
+#navOverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .2s;z-index:40}
+nav{position:fixed;top:0;left:0;bottom:0;width:300px;max-width:86vw;background:#fff;z-index:50;transform:translateX(-102%);transition:transform .22s ease;overflow-y:auto;box-shadow:2px 0 14px rgba(0,0,0,.25);padding:0 0 18px}
+body.menu-open nav{transform:translateX(0)}
+body.menu-open #navOverlay{opacity:1;visibility:visible}
+body.menu-open{overflow:hidden}
+.navhead{display:flex;align-items:center;justify-content:space-between;background:var(--g9);color:#fff;padding:14px 16px;font-weight:700;position:sticky;top:0}
+.navhead button{background:transparent;border:0;color:#fff;font-size:1.3rem;cursor:pointer;line-height:1}
+nav .item{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:13px 16px;cursor:pointer;font-size:.95rem;color:var(--ink)}
+nav .item:hover{background:var(--g0)}
+nav .item.on{background:var(--g1);color:var(--g9);font-weight:700;border-left:4px solid var(--g5);padding-left:12px}
+.viewtitle{font-size:1.05rem;font-weight:700;color:var(--g9);margin:0 0 12px}
+.view{display:none}.view.on{display:block}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{display:block;font-size:.85rem;font-weight:600;margin-bottom:3px}
+input,select{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:.95rem;background:#fff;color:var(--ink)}
+.btn{background:var(--g7);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:1rem;cursor:pointer;margin-top:12px}
+.btn:hover{background:var(--g9)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--g0);border:1px solid var(--g1);color:var(--g9);border-radius:999px;padding:5px 12px;font-size:.82rem;cursor:pointer}
+.chip:hover{background:var(--g1)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+.crop{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;border-top:4px solid var(--g5)}
+.crop h3{margin:0;font-size:1.05rem;color:var(--g9);display:flex;justify-content:space-between;gap:8px}
+.crop .cat{font-size:.78rem;color:var(--mut)}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.74rem;font-weight:600}
+.b-g{background:var(--g1);color:var(--g9)}.b-a{background:#fef3c7;color:#92400e}.b-r{background:#fee2e2;color:var(--red)}.b-b{background:#dbeafe;color:#1e40af}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:10px 0;font-size:.88rem}
+.grid2 b{display:block;font-size:1rem}
+.bar{background:#e5e7eb;border-radius:999px;height:8px;overflow:hidden;margin:3px 0}
+.bar span{display:block;height:100%;background:var(--g5)}.bar.mid span{background:var(--amber)}.bar.low span{background:#ef4444}
+ul.l{margin:4px 0 8px;padding-left:18px;font-size:.86rem}ul.l.warn li::marker{color:var(--amber)}
+.sec{font-size:.8rem;font-weight:700;color:var(--g7);text-transform:uppercase;letter-spacing:.03em;margin-top:8px}
+.pos{color:var(--g7);font-weight:700}.neg{color:var(--red);font-weight:700}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--g0);color:var(--g9)}td small{display:block;color:var(--mut)}
+td.sow{background:#bbf7d0}td.har{background:#fde68a}td.both{background:#fdba74}
+.legend span{display:inline-block;padding:2px 10px;border-radius:6px;margin-right:8px;font-size:.8rem}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:.86rem;margin:10px 0}
+.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:10px 0}
+.sl input[type=range]{padding:0}
+.ch{position:relative;height:320px}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+footer{text-align:center;color:var(--mut);font-size:.8rem;padding:18px 14px 30px}
+@media(max-width:560px){.chgrid{grid-template-columns:1fr}.grid2{grid-template-columns:1fr 1fr}}
+@media print{header .hbtns,.burger,nav,#navOverlay,.viewtitle,.btn,.chips,.noprint{display:none!important}.view{display:block!important;page-break-inside:avoid}body{background:#fff}}
+</style>
 </head>
-
 <body>
-
-  <!-- Main Content (Restored AgriInsight) -->
-  <div class="feature-container">
-
-    <div class="hero-card">
-      <h1 class="hero-title">AgriInsight</h1>
-      <div class="hero-subtitle">Smart Decision Support for Farmers</div>
-
-      <p class="hero-desc">
-        AgriInsight is a decision-support system that transforms real-time
-        weather and agricultural market data into clear, actionable advisories
-        to help farmers make informed planning and selling decisions.
-      </p>
-
-      <ul class="features-list">
-        <li>
-          <i class="fa-solid fa-check-circle"></i>
-          Weather-based risk assessment and field activity guidance
-        </li>
-        <li>
-          <i class="fa-solid fa-check-circle"></i>
-          Market price analysis to support sell / hold decisions
-        </li>
-        <li>
-          <i class="fa-solid fa-check-circle"></i>
-          Transparent, explainable advisories with clear recommendations
-        </li>
-      </ul>
-
-      <div class="modules-grid">
-        <a href="weather.html" class="module-link btn-weather">
-          <i class="fa-solid fa-cloud-sun-rain"></i>
-          Weather Advisory
-        </a>
-
-        <a href="market-state.html" class="module-link btn-market-state">
-          <i class="fa-solid fa-chart-line"></i>
-          State Market Overview
-        </a>
-
-        <a href="market.html" class="module-link btn-market-crop">
-          <i class="fa-solid fa-leaf"></i>
-          Crop-wise Market Advisory
-        </a>
-      </div>
-
-    </div>
-
-    <footer>
-      <p>Built as part of <b>AgriConnect</b> – Academic Project</p>
-      <p>Data sources: OpenWeather, Agmarknet (Government of India)</p>
-      <p>
-        Advisories are guidance-only and intended to support decision-making;
-        outcomes are not guaranteed.
-      </p>
-    </footer>
-
+<header>
+  <div class="left">
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+      <span class="bars"><i></i><i></i><i></i></span><span data-i18n="menu"></span>
+    </button>
+    <div><h1 data-i18n="app_title">FarmProfit AI</h1><p data-i18n="app_sub"></p></div>
   </div>
+  <div class="hbtns">
+    <button id="lang-en" class="on">English</button>
+    <button id="lang-kn">ಕನ್ನಡ</button>
+    <button id="printBtn" data-i18n="print_btn"></button>
+  </div>
+</header>
 
+<div class="wrap">
+  <!-- Always-visible dashboard header: district climate + key numbers -->
+  <div class="card" id="topPanel"><div id="climateBox"></div><div id="kpiBox"></div></div>
+
+  <div id="navOverlay"></div>
+  <nav id="nav" aria-label="Menu">
+    <div class="navhead"><span data-i18n="menu"></span><button id="navClose" aria-label="Close">&#10005;</button></div>
+    <button class="item on" data-view="inputs" data-i18n="nav_inputs"></button>
+    <button class="item" data-view="compare" data-i18n="nav_compare"></button>
+    <button class="item" data-view="ranked" data-i18n="nav_ranked"></button>
+    <button class="item" data-view="alt" data-i18n="nav_alt"></button>
+    <button class="item" data-view="whatif" data-i18n="nav_whatif"></button>
+    <button class="item" data-view="calendar" data-i18n="nav_calendar"></button>
+    <button class="item" data-view="schemes" data-i18n="nav_schemes"></button>
+    <button class="item" data-view="charts" data-i18n="nav_charts"></button>
+    <button class="item" data-view="objectives" data-i18n="nav_objectives"></button>
+    <button class="item" data-view="registry" data-i18n="nav_registry"></button>
+  </nav>
+
+  <div class="viewtitle" id="viewTitle"></div>
+
+  <!-- 1. Inputs -->
+  <section class="view on" id="v-inputs">
+    <div class="card">
+      <h2 data-i18n="in_title"></h2>
+      <div class="form">
+        <div><label for="district" data-i18n="lbl_district"></label><select id="district"></select></div>
+        <div><label for="landArea" data-i18n="lbl_area"></label><input id="landArea" type="number" min="0.1" step="0.1" value="2"></div>
+        <div><label for="areaUnit" data-i18n="lbl_unit"></label><select id="areaUnit"></select></div>
+        <div><label for="soilType" data-i18n="lbl_soil"></label><select id="soilType"></select></div>
+        <div><label for="irrigationType" data-i18n="lbl_irr"></label><select id="irrigationType"></select></div>
+        <div><label for="budget" data-i18n="lbl_budget"></label><input id="budget" type="number" min="1000" step="5000" value="250000"></div>
+        <div><label for="season" data-i18n="lbl_season"></label><select id="season"></select></div>
+        <div><label for="traditionalCrop" data-i18n="lbl_trad"></label><select id="traditionalCrop"></select></div>
+        <div id="tradOtherWrap" style="display:none"><label for="tradOther" data-i18n="lbl_other"></label><select id="tradOther"></select></div>
+        <div><label for="objective" data-i18n="lbl_obj"></label><select id="objective"></select></div>
+      </div>
+      <p class="muted" id="tradHint" style="margin:10px 0 0"></p>
+      <p class="muted" data-i18n="soil_hint" style="margin:2px 0 0"></p>
+      <button class="btn" id="runBtn" data-i18n="btn_run"></button>
+      <div class="sec" data-i18n="presets" style="margin-top:14px"></div>
+      <div class="chips" id="presets"></div>
+    </div>
+  </section>
+
+  <!-- 2. Climate-adjusted comparison -->
+  <section class="view" id="v-compare"><div class="card"><div id="compareBody"></div></div></section>
+
+  <!-- 3. Ranked -->
+  <section class="view" id="v-ranked"><div class="card"><h2 data-i18n="rk_title"></h2><div id="rankedBody"></div></div></section>
+
+  <!-- 4. District alternatives -->
+  <section class="view" id="v-alt"><div class="card"><h2 id="altTitle"></h2><div id="altBody"></div></div></section>
+
+  <!-- 5. What-if -->
+  <section class="view" id="v-whatif">
+    <div class="card">
+      <h2 data-i18n="wi_title"></h2><p class="muted" data-i18n="wi_sub"></p>
+      <div class="form"><div><label for="wiCrop" data-i18n="wi_crop"></label><select id="wiCrop"></select></div></div>
+      <div class="sl">
+        <div><label><span data-i18n="wi_price"></span>: <b id="wiPriceV">0%</b></label><input id="wiPrice" type="range" min="-40" max="40" step="5" value="0"></div>
+        <div><label><span data-i18n="wi_yield"></span>: <b id="wiYieldV">0%</b></label><input id="wiYield" type="range" min="-40" max="40" step="5" value="0"></div>
+        <div><label><span data-i18n="wi_cost"></span>: <b id="wiCostV">0%</b></label><input id="wiCost" type="range" min="-30" max="50" step="5" value="0"></div>
+      </div>
+      <div id="wiResult"></div>
+    </div>
+  </section>
+
+  <!-- 6. Calendar -->
+  <section class="view" id="v-calendar"><div class="card"><h2 data-i18n="cal_title"></h2><div id="calBody"></div></div></section>
+
+  <!-- 7. Schemes -->
+  <section class="view" id="v-schemes"><div class="card"><h2 data-i18n="sc_title"></h2><div id="schemeBody"></div></div></section>
+
+  <!-- 8. Charts -->
+  <section class="view" id="v-charts">
+    <div class="card"><h2 data-i18n="charts_title"></h2>
+      <div class="chgrid">
+        <div class="ch"><canvas id="chartCost"></canvas></div>
+        <div class="ch"><canvas id="chartRange"></canvas></div>
+        <div class="ch"><canvas id="chartTrend"></canvas></div>
+        <div class="ch"><canvas id="chartRadar"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Objectives -->
+  <section class="view" id="v-objectives"><div class="card"><h2 data-i18n="obj_title"></h2><div id="objBody"></div></div></section>
+
+  <!-- 10. Registry -->
+  <section class="view" id="v-registry"><div class="card"><h2 data-i18n="reg_title"></h2><div id="regBody"></div></div></section>
+</div>
+<footer><div data-i18n="foot"></div><div data-i18n="disclaimer" style="margin-top:4px"></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/config.js"></script>
+<script>
+/* ============================================================
+   TRANSLATIONS
+   ============================================================ */
+const T = {
+en: {
+  app_title:'FarmProfit AI', app_sub:'District-aware crop intelligence for Karnataka farmers', print_btn:'Print report', menu:'Menu',
+  nav_inputs:'1. Farm Inputs', nav_compare:'2. Climate-Adjusted Comparison', nav_ranked:'3. Top Ranked Crops', nav_alt:'4. District Alternatives',
+  nav_whatif:'5. What-If Simulator', nav_calendar:'6. Sowing & Harvest Calendar', nav_schemes:'7. Government Schemes',
+  nav_charts:'8. Charts & Analysis', nav_objectives:'9. Objectives & Weights', nav_registry:'10. Crop Registry',
+  in_title:'Your farm details', lbl_district:'District', lbl_area:'Land area', lbl_unit:'Unit', lbl_soil:'Soil type', lbl_irr:'Irrigation',
+  lbl_budget:'Budget (Rs.)', lbl_season:'Season', lbl_trad:'Traditional / current crop', lbl_other:'Choose any crop', lbl_obj:'Your goal',
+  soil_hint:'Soil is pre-set from the district. Change it if your field is different.',
+  btn_run:'Find best crops', presets:'Quick start examples', acre:'Acre', hectare:'Hectare',
+  other_opt:'Other (choose any crop)', trad_hint:'Famous traditional crops in this district:',
+  rs:'Rs.', vs:'vs', loading:'Fetching district climate and ranking crops…',
+  cl_title:'District climate & soil profile', cl_temp:'Temperature (season)', cl_hum:'Relative humidity (season)', cl_rain:'Rainfall (per year)',
+  cl_soil:'Dominant soil', cl_zone:'Agro-climatic zone', cl_annual:'annual average', cl_src:'Climate source',
+  cl_note:'NASA POWER gives long-term climate averages for the district, not today’s weather.',
+  src_live:'NASA POWER climatology', src_sample:'Sample climate baseline (NASA POWER not reachable)',
+  kpi_top:'Top pick', kpi_feasible:'Feasible crops', kpi_area:'Land (ha)', kpi_budget:'Budget', kpi_match:'climate & soil match',
+  rk_title:'Top Ranked Crops for Your Farm', none:'No crop fits these inputs. Try a larger budget, another season or another irrigation type.',
+  relaxed:'Few crops passed every check, so this list also includes crops that only fit your budget.',
+  score:'Score', m_profit:'Net profit', m_rev:'Revenue', m_cost:'Cost', m_roi:'ROI', m_be:'Break-even price', m_yield:'Yield', m_prod:'Production',
+  m_match:'Climate & soil match', m_risk:'Risk', m_best:'Best month to sell', m_sow:'Sow', m_harv:'Harvest', m_pess:'Profit if things go badly', m_opt:'Profit if things go well',
+  per_q:'/quintal', q_ha:'q/ha', tonnes:'tonnes', why:'Why this crop', watch:'Watch out for',
+  why_climate:n=>'Climate and soil match is '+n+'%', why_roi:n=>'Expected return on cost is '+n+'%',
+  why_mandi:h=>'Sold at a major local mandi ('+h+' APMC)', why_resil:'Keeps most of its profit even in a bad price year',
+  w_loss:'Loses money in the pessimistic scenario', w_budget:'Uses most of your budget',
+  w_mandi_far:h=>'No major local mandi; sold via '+h+' APMC (about 3% lower price)',
+  f_heat:'Heat stress likely', f_cold:'Too cool for this crop', f_humid:'High humidity: fungal or spoilage risk',
+  f_dry:'Rainfall too low for this crop', f_wet:'Rainfall higher than the crop prefers', f_soil:'Soil is not ideal',
+  cmp_title:'Climate-Adjusted Comparison: District Traditional Crop vs Best Alternatives',
+  cmp_sub:'Every figure is adjusted to this district’s season climate, soil and mandi.',
+  trad_tag:'Traditional', alt_tag:'Alternative',
+  r_match:'Overall climate & soil match', r_temp:'Temperature: district vs optimal', r_hum:'Humidity: district vs crop limit', r_soil:'Soil match',
+  r_yield:'Expected yield (q/ha)', r_mandi:'Local mandi price (Rs./quintal)', r_adv:'Mandi advantage', r_net:'Net profit', r_diff:'Profit vs traditional',
+  r_roi:'ROI', r_be:'Break-even price (Rs./quintal)', r_pess:'Net profit, bad-year scenario', r_down:'Downside risk reduction vs traditional', r_risk:'Risk level', r_flags:'Climate warnings',
+  soil_yes:'Good match', soil_no:'Weak match', pts:'pts', no_flags:'None',
+  mandi_local:d=>d+' APMC (local)', mandi_far:h=>'via '+h+' APMC',
+  mandi_note:'Mandi prices are modelled benchmarks: +5% at a major local mandi, −3% when sold through a distant one. Check your real APMC rates.',
+  alt_title:d=>'Recommended Additional / High-Profit Alternative Crops for '+d,
+  alt_sub:'Crops that suit this district’s climate and soil but are not its usual traditional crops.',
+  alt_none:'No alternative beats your traditional crop under the current inputs. The best-suited other crops are shown below for reference.',
+  alt_empty:'No other crop passes the climate, soil, season and budget checks for this district.',
+  alt_beats:'Beats traditional by',
+  wi_title:'What-If Simulator', wi_sub:'Change price, yield and cost for a crop and see how profit moves.', wi_crop:'Crop',
+  wi_price:'Price change', wi_yield:'Yield change', wi_cost:'Cost change', wi_base:'Planned', wi_now:'What-if',
+  cal_title:'Sowing & Harvest Calendar', cal_crop:'Crop', cal_sow:'Sowing', cal_harv:'Harvest', cal_both:'Both',
+  sc_title:'Government Schemes You May Use',
+  sc_note:'Eligibility, amounts and dates change. Confirm at your nearest Raitha Samparka Kendra or the official portal before applying.',
+  sc_pmkisan:['PM-KISAN','Income support for eligible farmer families, paid in instalments.'],
+  sc_pmfby:['PM Fasal Bima Yojana (crop insurance)','Insurance against crop loss from drought, flood, pests and disease. Enrol before the cut-off date for your season.'],
+  sc_kcc:['Kisan Credit Card','Short-term crop loans at concessional interest for seed, fertiliser and labour.'],
+  sc_msp:['Minimum Support Price (MSP) purchase','Assured procurement price for notified crops such as paddy, jowar, ragi, maize, pulses and oilseeds.'],
+  sc_midh:['Mission for Integrated Development of Horticulture','Subsidy support for planting material, protected cultivation and post-harvest units for horticulture crops.'],
+  sc_pmksy:['PMKSY: Per Drop More Crop','Subsidy for drip and sprinkler systems to save water and raise yield.'],
+  charts_title:'Charts & Analysis',
+  obj_title:'Objectives & Scoring Weights', obj_goal:'Goal', obj_how:'How the climate match is calculated',
+  crit_roi:'ROI', crit_res:'Downside resilience', crit_soil:'Soil & climate fit', crit_season:'Season fit', crit_water:'Water fit', crit_conf:'Data confidence',
+  obj_text:['Temperature fit (28%): full marks inside the crop’s optimal range, 8% lost for every degree outside it.',
+    'Humidity fit (20%): lost only above the crop’s limit, and faster for crops prone to fungus or spoilage such as onion, grapes and tomato.',
+    'Rainfall fit (20%): rain-fed crops lose marks when rainfall is low; irrigation softens this. A crop needing far more rain than the district gets is filtered out.',
+    'Soil fit (32%): full marks if the crop suits the soil, otherwise 45%.',
+    'The match then adjusts the yield: a poor climate fit can cut expected yield by up to 30%. Crops below a 55% match are filtered out.'],
+  reg_title:'Crop Registry (benchmark values)', reg_note:'Yield, price and cost values are benchmark estimates for planning, not official statistics. Perennial crops use annualised figures.',
+  c_crop:'Crop', c_cat:'Category', c_yield:'Yield (t/ha)', c_cost:'Cost (Rs./ha)', c_price:'Price (Rs./t)', c_season:'Seasons', c_soil:'Soils', c_temp:'Optimal temp (°C)',
+  foot:'Karnataka · 31 districts · 40+ crops · climate match, ROI, break-even and 3-scenario risk model',
+  disclaimer:'Prices, yields and costs are planning estimates. Confirm with your local APMC and agriculture officer before investing.',
+  err_backend:'Cannot reach the FarmProfit server. Check that the backend is running.'
+},
+kn: {
+  app_title:'ಫಾರ್ಮ್‌ಪ್ರಾಫಿಟ್ AI', app_sub:'ಕರ್ನಾಟಕ ರೈತರಿಗಾಗಿ ಜಿಲ್ಲೆಗೆ ಅನುಗುಣವಾದ ಬೆಳೆ ಮಾರ್ಗದರ್ಶನ', print_btn:'ವರದಿ ಮುದ್ರಿಸಿ', menu:'ಮೆನು',
+  nav_inputs:'1. ಕೃಷಿ ಮಾಹಿತಿ', nav_compare:'2. ಹವಾಮಾನ-ಹೊಂದಾಣಿಕೆ ಹೋಲಿಕೆ', nav_ranked:'3. ಉನ್ನತ ಶ್ರೇಯಾಂಕದ ಬೆಳೆಗಳು', nav_alt:'4. ಜಿಲ್ಲೆಗೆ ಪರ್ಯಾಯ ಬೆಳೆಗಳು',
+  nav_whatif:'5. ಏನಾದರೆ ಸಿಮ್ಯುಲೇಟರ್', nav_calendar:'6. ಬಿತ್ತನೆ ಮತ್ತು ಕೊಯ್ಲು ಕ್ಯಾಲೆಂಡರ್', nav_schemes:'7. ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು',
+  nav_charts:'8. ಚಾರ್ಟ್ ಮತ್ತು ವಿಶ್ಲೇಷಣೆ', nav_objectives:'9. ಗುರಿ ಮತ್ತು ತೂಕಗಳು', nav_registry:'10. ಬೆಳೆಗಳ ಪಟ್ಟಿ',
+  in_title:'ನಿಮ್ಮ ಜಮೀನಿನ ವಿವರ', lbl_district:'ಜಿಲ್ಲೆ', lbl_area:'ಜಮೀನಿನ ವಿಸ್ತೀರ್ಣ', lbl_unit:'ಘಟಕ', lbl_soil:'ಮಣ್ಣಿನ ವಿಧ', lbl_irr:'ನೀರಾವರಿ',
+  lbl_budget:'ಬಜೆಟ್ (ರೂ.)', lbl_season:'ಋತು', lbl_trad:'ಸಾಂಪ್ರದಾಯಿಕ / ಈಗಿನ ಬೆಳೆ', lbl_other:'ಯಾವುದೇ ಬೆಳೆ ಆರಿಸಿ', lbl_obj:'ನಿಮ್ಮ ಗುರಿ',
+  soil_hint:'ಮಣ್ಣನ್ನು ಜಿಲ್ಲೆಗೆ ಅನುಗುಣವಾಗಿ ಮೊದಲೇ ಆರಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಹೊಲ ಬೇರೆಯಾಗಿದ್ದರೆ ಬದಲಿಸಿ.',
+  btn_run:'ಉತ್ತಮ ಬೆಳೆಗಳನ್ನು ಹುಡುಕಿ', presets:'ತ್ವರಿತ ಉದಾಹರಣೆಗಳು', acre:'ಎಕರೆ', hectare:'ಹೆಕ್ಟೇರ್',
+  other_opt:'ಇತರೆ (ಯಾವುದೇ ಬೆಳೆ ಆರಿಸಿ)', trad_hint:'ಈ ಜಿಲ್ಲೆಯ ಪ್ರಸಿದ್ಧ ಸಾಂಪ್ರದಾಯಿಕ ಬೆಳೆಗಳು:',
+  rs:'ರೂ.', vs:'vs', loading:'ಜಿಲ್ಲೆಯ ಹವಾಮಾನ ಪಡೆಯಲಾಗುತ್ತಿದೆ ಮತ್ತು ಬೆಳೆಗಳನ್ನು ಶ್ರೇಣೀಕರಿಸಲಾಗುತ್ತಿದೆ…',
+  cl_title:'ಜಿಲ್ಲೆಯ ಹವಾಮಾನ ಮತ್ತು ಮಣ್ಣಿನ ವಿವರ', cl_temp:'ತಾಪಮಾನ (ಋತು)', cl_hum:'ಸಾಪೇಕ್ಷ ತೇವಾಂಶ (ಋತು)', cl_rain:'ಮಳೆ (ವಾರ್ಷಿಕ)',
+  cl_soil:'ಪ್ರಮುಖ ಮಣ್ಣು', cl_zone:'ಕೃಷಿ-ಹವಾಮಾನ ವಲಯ', cl_annual:'ವಾರ್ಷಿಕ ಸರಾಸರಿ', cl_src:'ಹವಾಮಾನ ಮೂಲ',
+  cl_note:'NASA POWER ಜಿಲ್ಲೆಯ ದೀರ್ಘಾವಧಿ ಹವಾಮಾನ ಸರಾಸರಿಯನ್ನು ನೀಡುತ್ತದೆ, ಇಂದಿನ ಹವಾಮಾನವನ್ನಲ್ಲ.',
+  src_live:'NASA POWER ಹವಾಮಾನ ದತ್ತಾಂಶ', src_sample:'ಮಾದರಿ ಹವಾಮಾನ ಆಧಾರ (NASA POWER ಲಭ್ಯವಿಲ್ಲ)',
+  kpi_top:'ಅತ್ಯುತ್ತಮ ಆಯ್ಕೆ', kpi_feasible:'ಸಾಧ್ಯವಾದ ಬೆಳೆಗಳು', kpi_area:'ಜಮೀನು (ಹೆ)', kpi_budget:'ಬಜೆಟ್', kpi_match:'ಹವಾಮಾನ ಮತ್ತು ಮಣ್ಣಿನ ಹೊಂದಾಣಿಕೆ',
+  rk_title:'ನಿಮ್ಮ ಜಮೀನಿಗೆ ಉನ್ನತ ಶ್ರೇಯಾಂಕದ ಬೆಳೆಗಳು', none:'ಈ ಮಾಹಿತಿಗೆ ಹೊಂದುವ ಬೆಳೆ ಇಲ್ಲ. ಹೆಚ್ಚು ಬಜೆಟ್, ಬೇರೆ ಋತು ಅಥವಾ ಬೇರೆ ನೀರಾವರಿ ಪ್ರಯತ್ನಿಸಿ.',
+  relaxed:'ಎಲ್ಲಾ ಪರೀಕ್ಷೆ ಪಾಸಾದ ಬೆಳೆಗಳು ಕಡಿಮೆ ಇರುವುದರಿಂದ, ನಿಮ್ಮ ಬಜೆಟ್‌ಗೆ ಮಾತ್ರ ಹೊಂದುವ ಬೆಳೆಗಳನ್ನೂ ಸೇರಿಸಲಾಗಿದೆ.',
+  score:'ಅಂಕ', m_profit:'ನಿವ್ವಳ ಲಾಭ', m_rev:'ಆದಾಯ', m_cost:'ವೆಚ್ಚ', m_roi:'ಲಾಭ ಪ್ರಮಾಣ', m_be:'ಸಮಬಲ ಬೆಲೆ', m_yield:'ಇಳುವರಿ', m_prod:'ಉತ್ಪಾದನೆ',
+  m_match:'ಹವಾಮಾನ ಮತ್ತು ಮಣ್ಣಿನ ಹೊಂದಾಣಿಕೆ', m_risk:'ಅಪಾಯ', m_best:'ಮಾರಾಟಕ್ಕೆ ಉತ್ತಮ ತಿಂಗಳು', m_sow:'ಬಿತ್ತನೆ', m_harv:'ಕೊಯ್ಲು', m_pess:'ಕೆಟ್ಟ ವರ್ಷದಲ್ಲಿ ಲಾಭ', m_opt:'ಒಳ್ಳೆಯ ವರ್ಷದಲ್ಲಿ ಲಾಭ',
+  per_q:'/ಕ್ವಿಂಟಲ್', q_ha:'ಕ್ವಿ/ಹೆ', tonnes:'ಟನ್', why:'ಈ ಬೆಳೆ ಏಕೆ', watch:'ಎಚ್ಚರಿಕೆ',
+  why_climate:n=>'ಹವಾಮಾನ ಮತ್ತು ಮಣ್ಣಿನ ಹೊಂದಾಣಿಕೆ '+n+'%', why_roi:n=>'ವೆಚ್ಚದ ಮೇಲೆ ನಿರೀಕ್ಷಿತ ಲಾಭ '+n+'%',
+  why_mandi:h=>'ಪ್ರಮುಖ ಸ್ಥಳೀಯ ಮಂಡಿಯಲ್ಲಿ ಮಾರಾಟ ('+h+' ಎಪಿಎಂಸಿ)', why_resil:'ಕೆಟ್ಟ ಬೆಲೆಯ ವರ್ಷದಲ್ಲೂ ಹೆಚ್ಚಿನ ಲಾಭ ಉಳಿಯುತ್ತದೆ',
+  w_loss:'ಕೆಟ್ಟ ಸನ್ನಿವೇಶದಲ್ಲಿ ನಷ್ಟವಾಗುತ್ತದೆ', w_budget:'ನಿಮ್ಮ ಬಜೆಟ್‌ನ ಹೆಚ್ಚಿನ ಭಾಗ ಬಳಕೆಯಾಗುತ್ತದೆ',
+  w_mandi_far:h=>'ಪ್ರಮುಖ ಸ್ಥಳೀಯ ಮಂಡಿ ಇಲ್ಲ; '+h+' ಎಪಿಎಂಸಿ ಮೂಲಕ ಮಾರಾಟ (ಸುಮಾರು 3% ಕಡಿಮೆ ಬೆಲೆ)',
+  f_heat:'ಉಷ್ಣ ಒತ್ತಡ ಸಾಧ್ಯ', f_cold:'ಈ ಬೆಳೆಗೆ ತುಂಬಾ ಚಳಿ', f_humid:'ಹೆಚ್ಚು ತೇವಾಂಶ: ಶಿಲೀಂಧ್ರ ಅಥವಾ ಹಾಳಾಗುವ ಅಪಾಯ',
+  f_dry:'ಈ ಬೆಳೆಗೆ ಮಳೆ ತುಂಬಾ ಕಡಿಮೆ', f_wet:'ಬೆಳೆ ಬಯಸುವುದಕ್ಕಿಂತ ಹೆಚ್ಚು ಮಳೆ', f_soil:'ಮಣ್ಣು ಸೂಕ್ತವಲ್ಲ',
+  cmp_title:'ಹವಾಮಾನ-ಹೊಂದಾಣಿಕೆ ಹೋಲಿಕೆ: ಜಿಲ್ಲೆಯ ಸಾಂಪ್ರದಾಯಿಕ ಬೆಳೆ vs ಉತ್ತಮ ಪರ್ಯಾಯಗಳು',
+  cmp_sub:'ಪ್ರತಿ ಅಂಕಿಯೂ ಈ ಜಿಲ್ಲೆಯ ಋತುವಿನ ಹವಾಮಾನ, ಮಣ್ಣು ಮತ್ತು ಮಂಡಿಗೆ ಹೊಂದಿಸಲಾಗಿದೆ.',
+  trad_tag:'ಸಾಂಪ್ರದಾಯಿಕ', alt_tag:'ಪರ್ಯಾಯ',
+  r_match:'ಒಟ್ಟು ಹವಾಮಾನ ಮತ್ತು ಮಣ್ಣಿನ ಹೊಂದಾಣಿಕೆ', r_temp:'ತಾಪಮಾನ: ಜಿಲ್ಲೆ vs ಸೂಕ್ತ', r_hum:'ತೇವಾಂಶ: ಜಿಲ್ಲೆ vs ಬೆಳೆಯ ಮಿತಿ', r_soil:'ಮಣ್ಣಿನ ಹೊಂದಾಣಿಕೆ',
+  r_yield:'ನಿರೀಕ್ಷಿತ ಇಳುವರಿ (ಕ್ವಿ/ಹೆ)', r_mandi:'ಸ್ಥಳೀಯ ಮಂಡಿ ಬೆಲೆ (ರೂ./ಕ್ವಿಂಟಲ್)', r_adv:'ಮಂಡಿ ಅನುಕೂಲ', r_net:'ನಿವ್ವಳ ಲಾಭ', r_diff:'ಸಾಂಪ್ರದಾಯಿಕಕ್ಕಿಂತ ಲಾಭ ವ್ಯತ್ಯಾಸ',
+  r_roi:'ಲಾಭ ಪ್ರಮಾಣ', r_be:'ಸಮಬಲ ಬೆಲೆ (ರೂ./ಕ್ವಿಂಟಲ್)', r_pess:'ನಿವ್ವಳ ಲಾಭ, ಕೆಟ್ಟ ವರ್ಷ', r_down:'ಸಾಂಪ್ರದಾಯಿಕಕ್ಕಿಂತ ಅಪಾಯ ಇಳಿಕೆ', r_risk:'ಅಪಾಯದ ಮಟ್ಟ', r_flags:'ಹವಾಮಾನ ಎಚ್ಚರಿಕೆಗಳು',
+  soil_yes:'ಉತ್ತಮ ಹೊಂದಾಣಿಕೆ', soil_no:'ದುರ್ಬಲ ಹೊಂದಾಣಿಕೆ', pts:'ಅಂಕ', no_flags:'ಇಲ್ಲ',
+  mandi_local:d=>d+' ಎಪಿಎಂಸಿ (ಸ್ಥಳೀಯ)', mandi_far:h=>h+' ಎಪಿಎಂಸಿ ಮೂಲಕ',
+  mandi_note:'ಮಂಡಿ ಬೆಲೆಗಳು ಮಾದರಿ ಅಂದಾಜುಗಳು: ಪ್ರಮುಖ ಸ್ಥಳೀಯ ಮಂಡಿಯಲ್ಲಿ +5%, ದೂರದ ಮಂಡಿ ಮೂಲಕ ಮಾರಿದರೆ −3%. ನಿಜವಾದ ಎಪಿಎಂಸಿ ದರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.',
+  alt_title:d=>d+' ಜಿಲ್ಲೆಗೆ ಶಿಫಾರಸು ಮಾಡಿದ ಹೆಚ್ಚುವರಿ / ಹೆಚ್ಚು ಲಾಭದ ಪರ್ಯಾಯ ಬೆಳೆಗಳು',
+  alt_sub:'ಈ ಜಿಲ್ಲೆಯ ಹವಾಮಾನ ಮತ್ತು ಮಣ್ಣಿಗೆ ಹೊಂದುವ, ಆದರೆ ಸಾಮಾನ್ಯ ಸಾಂಪ್ರದಾಯಿಕವಲ್ಲದ ಬೆಳೆಗಳು.',
+  alt_none:'ಪ್ರಸ್ತುತ ಮಾಹಿತಿಯಲ್ಲಿ ನಿಮ್ಮ ಸಾಂಪ್ರದಾಯಿಕ ಬೆಳೆಯನ್ನು ಮೀರಿಸುವ ಪರ್ಯಾಯ ಇಲ್ಲ. ಹೋಲಿಕೆಗಾಗಿ ಹೊಂದುವ ಇತರ ಬೆಳೆಗಳನ್ನು ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ.',
+  alt_empty:'ಈ ಜಿಲ್ಲೆಗೆ ಹವಾಮಾನ, ಮಣ್ಣು, ಋತು ಮತ್ತು ಬಜೆಟ್ ಪರೀಕ್ಷೆ ಪಾಸಾಗುವ ಬೇರೆ ಬೆಳೆ ಇಲ್ಲ.',
+  alt_beats:'ಸಾಂಪ್ರದಾಯಿಕಕ್ಕಿಂತ ಹೆಚ್ಚು',
+  wi_title:'ಏನಾದರೆ ಸಿಮ್ಯುಲೇಟರ್', wi_sub:'ಬೆಲೆ, ಇಳುವರಿ ಮತ್ತು ವೆಚ್ಚ ಬದಲಿಸಿ, ಲಾಭ ಹೇಗೆ ಬದಲಾಗುತ್ತದೆ ನೋಡಿ.', wi_crop:'ಬೆಳೆ',
+  wi_price:'ಬೆಲೆ ಬದಲಾವಣೆ', wi_yield:'ಇಳುವರಿ ಬದಲಾವಣೆ', wi_cost:'ವೆಚ್ಚ ಬದಲಾವಣೆ', wi_base:'ಯೋಜಿತ', wi_now:'ಏನಾದರೆ',
+  cal_title:'ಬಿತ್ತನೆ ಮತ್ತು ಕೊಯ್ಲು ಕ್ಯಾಲೆಂಡರ್', cal_crop:'ಬೆಳೆ', cal_sow:'ಬಿತ್ತನೆ', cal_harv:'ಕೊಯ್ಲು', cal_both:'ಎರಡೂ',
+  sc_title:'ನೀವು ಬಳಸಬಹುದಾದ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು',
+  sc_note:'ಅರ್ಹತೆ, ಮೊತ್ತ ಮತ್ತು ದಿನಾಂಕಗಳು ಬದಲಾಗುತ್ತವೆ. ಅರ್ಜಿ ಹಾಕುವ ಮೊದಲು ಹತ್ತಿರದ ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರ ಅಥವಾ ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ದೃಢಪಡಿಸಿ.',
+  sc_pmkisan:['ಪಿಎಂ-ಕಿಸಾನ್','ಅರ್ಹ ರೈತ ಕುಟುಂಬಗಳಿಗೆ ಕಂತುಗಳಲ್ಲಿ ಆದಾಯ ಬೆಂಬಲ.'],
+  sc_pmfby:['ಪ್ರಧಾನಮಂತ್ರಿ ಫಸಲ್ ಬಿಮಾ ಯೋಜನೆ (ಬೆಳೆ ವಿಮೆ)','ಬರ, ಪ್ರವಾಹ, ಕೀಟ ಮತ್ತು ರೋಗದಿಂದ ಬೆಳೆ ನಷ್ಟಕ್ಕೆ ವಿಮೆ. ನಿಮ್ಮ ಋತುವಿನ ಕೊನೆಯ ದಿನಾಂಕದೊಳಗೆ ನೋಂದಾಯಿಸಿ.'],
+  sc_kcc:['ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್','ಬೀಜ, ರಸಗೊಬ್ಬರ ಮತ್ತು ಕೂಲಿಗಾಗಿ ರಿಯಾಯಿತಿ ಬಡ್ಡಿಯಲ್ಲಿ ಅಲ್ಪಾವಧಿ ಬೆಳೆ ಸಾಲ.'],
+  sc_msp:['ಕನಿಷ್ಠ ಬೆಂಬಲ ಬೆಲೆ (ಎಂಎಸ್‌ಪಿ) ಖರೀದಿ','ಭತ್ತ, ಜೋಳ, ರಾಗಿ, ಮೆಕ್ಕೆಜೋಳ, ಬೇಳೆಕಾಳು ಮತ್ತು ಎಣ್ಣೆಕಾಳುಗಳಂತಹ ಅಧಿಸೂಚಿತ ಬೆಳೆಗಳಿಗೆ ಖಾತ್ರಿ ಖರೀದಿ ಬೆಲೆ.'],
+  sc_midh:['ತೋಟಗಾರಿಕೆ ಸಮಗ್ರ ಅಭಿವೃದ್ಧಿ ಮಿಷನ್','ತೋಟಗಾರಿಕೆ ಬೆಳೆಗಳ ನಾಟಿ ಸಾಮಗ್ರಿ, ರಕ್ಷಿತ ಬೇಸಾಯ ಮತ್ತು ಕೊಯ್ಲೋತ್ತರ ಘಟಕಗಳಿಗೆ ಸಹಾಯಧನ.'],
+  sc_pmksy:['ಪಿಎಂಕೆಎಸ್‌ವೈ: ಪ್ರತಿ ಹನಿಗೆ ಹೆಚ್ಚು ಬೆಳೆ','ನೀರು ಉಳಿಸಿ ಇಳುವರಿ ಹೆಚ್ಚಿಸಲು ಹನಿ ಮತ್ತು ತುಂತುರು ನೀರಾವರಿಗೆ ಸಹಾಯಧನ.'],
+  charts_title:'ಚಾರ್ಟ್ ಮತ್ತು ವಿಶ್ಲೇಷಣೆ',
+  obj_title:'ಗುರಿ ಮತ್ತು ಅಂಕ ತೂಕಗಳು', obj_goal:'ಗುರಿ', obj_how:'ಹವಾಮಾನ ಹೊಂದಾಣಿಕೆಯನ್ನು ಹೇಗೆ ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತದೆ',
+  crit_roi:'ಲಾಭ ಪ್ರಮಾಣ', crit_res:'ಅಪಾಯ ತಡೆತ', crit_soil:'ಮಣ್ಣು ಮತ್ತು ಹವಾಮಾನ ಹೊಂದಾಣಿಕೆ', crit_season:'ಋತು ಹೊಂದಾಣಿಕೆ', crit_water:'ನೀರು ಹೊಂದಾಣಿಕೆ', crit_conf:'ದತ್ತಾಂಶ ವಿಶ್ವಾಸ',
+  obj_text:['ತಾಪಮಾನ ಹೊಂದಾಣಿಕೆ (28%): ಬೆಳೆಯ ಸೂಕ್ತ ವ್ಯಾಪ್ತಿಯೊಳಗೆ ಪೂರ್ಣ ಅಂಕ; ಹೊರಗೆ ಪ್ರತಿ ಡಿಗ್ರಿಗೆ 8% ಕಡಿತ.',
+    'ತೇವಾಂಶ ಹೊಂದಾಣಿಕೆ (20%): ಬೆಳೆಯ ಮಿತಿಗಿಂತ ಹೆಚ್ಚಾದಾಗ ಮಾತ್ರ ಕಡಿತ; ಈರುಳ್ಳಿ, ದ್ರಾಕ್ಷಿ, ಟೊಮೇಟೊ ಮುಂತಾದ ಶಿಲೀಂಧ್ರ ಅಥವಾ ಹಾಳಾಗುವ ಬೆಳೆಗಳಿಗೆ ಹೆಚ್ಚು ವೇಗವಾಗಿ.',
+    'ಮಳೆ ಹೊಂದಾಣಿಕೆ (20%): ಮಳೆ ಆಧಾರಿತ ಬೆಳೆಗಳಿಗೆ ಮಳೆ ಕಡಿಮೆ ಇದ್ದರೆ ಅಂಕ ಕಡಿಮೆ; ನೀರಾವರಿ ಇದ್ದರೆ ಕಡಿತ ಕಡಿಮೆ. ಜಿಲ್ಲೆಗೆ ಸಿಗುವ ಮಳೆಗಿಂತ ತುಂಬಾ ಹೆಚ್ಚು ಮಳೆ ಬೇಕಾದ ಬೆಳೆ ಪಟ್ಟಿಯಿಂದ ಹೊರಗೆ.',
+    'ಮಣ್ಣು ಹೊಂದಾಣಿಕೆ (32%): ಬೆಳೆ ಮಣ್ಣಿಗೆ ಹೊಂದಿದರೆ ಪೂರ್ಣ ಅಂಕ, ಇಲ್ಲದಿದ್ದರೆ 45%.',
+    'ಈ ಹೊಂದಾಣಿಕೆಯು ಇಳುವರಿಯನ್ನೂ ಹೊಂದಿಸುತ್ತದೆ: ದುರ್ಬಲ ಹೊಂದಾಣಿಕೆ ನಿರೀಕ್ಷಿತ ಇಳುವರಿಯನ್ನು ಗರಿಷ್ಠ 30% ಕಡಿಮೆ ಮಾಡಬಹುದು. 55% ಕ್ಕಿಂತ ಕಡಿಮೆ ಹೊಂದಾಣಿಕೆಯ ಬೆಳೆಗಳು ಹೊರಗೆ.'],
+  reg_title:'ಬೆಳೆಗಳ ಪಟ್ಟಿ (ಮಾನದಂಡ ಮೌಲ್ಯಗಳು)', reg_note:'ಇಳುವರಿ, ಬೆಲೆ ಮತ್ತು ವೆಚ್ಚ ಮೌಲ್ಯಗಳು ಯೋಜನೆಗಾಗಿನ ಅಂದಾಜುಗಳು, ಅಧಿಕೃತ ಅಂಕಿಅಂಶಗಳಲ್ಲ. ದೀರ್ಘಕಾಲಿಕ ಬೆಳೆಗಳಿಗೆ ವಾರ್ಷಿಕ ಅಂದಾಜು ಬಳಸಲಾಗಿದೆ.',
+  c_crop:'ಬೆಳೆ', c_cat:'ವರ್ಗ', c_yield:'ಇಳುವರಿ (ಟನ್/ಹೆ)', c_cost:'ವೆಚ್ಚ (ರೂ./ಹೆ)', c_price:'ಬೆಲೆ (ರೂ./ಟನ್)', c_season:'ಋತುಗಳು', c_soil:'ಮಣ್ಣುಗಳು', c_temp:'ಸೂಕ್ತ ತಾಪಮಾನ (°C)',
+  foot:'ಕರ್ನಾಟಕ · 31 ಜಿಲ್ಲೆಗಳು · 40+ ಬೆಳೆಗಳು · ಹವಾಮಾನ ಹೊಂದಾಣಿಕೆ, ಲಾಭ ಪ್ರಮಾಣ, ಸಮಬಲ ಮತ್ತು 3-ಸನ್ನಿವೇಶ ಅಪಾಯ ಮಾದರಿ',
+  disclaimer:'ಬೆಲೆ, ಇಳುವರಿ ಮತ್ತು ವೆಚ್ಚಗಳು ಯೋಜನೆಯ ಅಂದಾಜುಗಳು. ಹೂಡಿಕೆ ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ ಸ್ಥಳೀಯ ಎಪಿಎಂಸಿ ಮತ್ತು ಕೃಷಿ ಅಧಿಕಾರಿಯೊಂದಿಗೆ ದೃಢಪಡಿಸಿ.',
+  err_backend:'ಫಾರ್ಮ್‌ಪ್ರಾಫಿಟ್ ಸರ್ವರ್ ಸಂಪರ್ಕ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಬ್ಯಾಕೆಂಡ್ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.'
+}};
+
+/* [English, Kannada] label tables */
+const SOIL = { 'Red Loam':['Red Loam (Red Sandy)','ಕೆಂಪು ಮಣ್ಣು'], 'Black Cotton':['Black Cotton','ಕಪ್ಪು ಮಣ್ಣು'], 'Alluvial':['Alluvial','ಮೆಕ್ಕಲು ಮಣ್ಣು'], 'Sandy Loam':['Sandy Loam','ಮರಳು ಮಿಶ್ರಿತ ಗೋಡು'], 'Laterite':['Laterite','ಜಂಬಿಟ್ಟಿಗೆ ಮಣ್ಣು'] };
+const IRR = { Drip:['Drip','ಹನಿ ನೀರಾವರಿ'], Sprinkler:['Sprinkler','ತುಂತುರು ನೀರಾವರಿ'], Canal:['Canal','ಕಾಲುವೆ'], Rainfed:['Rainfed','ಮಳೆ ಆಧಾರಿತ'] };
+const SEAS = { Kharif:['Kharif (Jun–Oct)','ಮುಂಗಾರು (ಜೂನ್–ಅಕ್ಟೋ)'], Rabi:['Rabi (Nov–Feb)','ಹಿಂಗಾರು (ನವೆಂ–ಫೆಬ್ರ)'], Zaid:['Zaid / Summer (Mar–May)','ಬೇಸಿಗೆ (ಮಾರ್ಚ್–ಮೇ)'] };
+const OBJ = { balanced:['Balanced','ಸಮತೋಲನ'], profit:['Maximum profit','ಗರಿಷ್ಠ ಲಾಭ'], low_risk:['Low risk','ಕಡಿಮೆ ಅಪಾಯ'] };
+const CAT = { Pulses:['Pulses (Bele)','ಬೇಳೆಕಾಳು'], Cereals:['Cereals & Millets','ಧಾನ್ಯ ಮತ್ತು ಸಿರಿಧಾನ್ಯ'], Oilseeds:['Oilseeds','ಎಣ್ಣೆಕಾಳು'], Commercial:['Commercial & Plantation','ವಾಣಿಜ್ಯ ಮತ್ತು ತೋಟ ಬೆಳೆ'], Horticulture:['Horticulture','ತೋಟಗಾರಿಕೆ'] };
+const ZONE = { kalyana:['Kalyana Karnataka','ಕಲ್ಯಾಣ ಕರ್ನಾಟಕ'], kittur:['Kittur Karnataka','ಕಿತ್ತೂರು ಕರ್ನಾಟಕ'], central:['Central & Malnad','ಮಧ್ಯ ಮತ್ತು ಮಲೆನಾಡು'], oldmysuru:['Old Mysuru & Bayaluseeme','ಹಳೆ ಮೈಸೂರು ಮತ್ತು ಬಯಲುಸೀಮೆ'], coastal:['Coastal Karnataka','ಕರಾವಳಿ ಕರ್ನಾಟಕ'] };
+const RISK = { High:['High','ಹೆಚ್ಚು'], Medium:['Medium','ಮಧ್ಯಮ'], Low:['Low','ಕಡಿಮೆ'] };
+const MON = { Jan:['Jan','ಜನ'], Feb:['Feb','ಫೆಬ್ರ'], Mar:['Mar','ಮಾರ್ಚ್'], Apr:['Apr','ಏಪ್ರಿ'], May:['May','ಮೇ'], Jun:['Jun','ಜೂನ್'], Jul:['Jul','ಜುಲೈ'], Aug:['Aug','ಆಗಸ್ಟ್'], Sep:['Sep','ಸೆಪ್ಟೆಂ'], Oct:['Oct','ಅಕ್ಟೋ'], Nov:['Nov','ನವೆಂ'], Dec:['Dec','ಡಿಸೆಂ'] };
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const TAGS = {
+  pro: { highValue:['High value per tonne','ಪ್ರತಿ ಟನ್‌ಗೆ ಹೆಚ್ಚು ಮೌಲ್ಯ'], lowCost:['Low input cost','ಕಡಿಮೆ ಒಳಹರಿವು ವೆಚ್ಚ'], droughtTol:['Tolerates dry spells','ಬರವನ್ನು ತಡೆಯುತ್ತದೆ'], stableDemand:['Steady market demand','ಸ್ಥಿರ ಮಾರುಕಟ್ಟೆ ಬೇಡಿಕೆ'], shortCycle:['Short crop cycle','ಕಡಿಮೆ ಅವಧಿಯ ಬೆಳೆ'], fixesN:['Improves soil nitrogen','ಮಣ್ಣಿನ ಸಾರಜನಕ ಹೆಚ್ಚಿಸುತ್ತದೆ'], assuredBuyer:['Assured buyers (mills or MSP)','ಖರೀದಿದಾರರು ಖಾತ್ರಿ (ಕಾರ್ಖಾನೆ ಅಥವಾ ಎಂಎಸ್‌ಪಿ)'], storable:['Can be stored after harvest','ಕೊಯ್ಲಿನ ನಂತರ ಸಂಗ್ರಹಿಸಬಹುದು'], waterEff:['Water-efficient','ನೀರು ಉಳಿತಾಯ'], highYield:['High tonnage per hectare','ಹೆಕ್ಟೇರ್‌ಗೆ ಹೆಚ್ಚು ಇಳುವರಿ'], perennial:['Long-term income from one planting','ಒಮ್ಮೆ ನಾಟಿ ಮಾಡಿದರೆ ದೀರ್ಘಕಾಲ ಆದಾಯ'], exportValue:['Export and processing demand','ರಫ್ತು ಮತ್ತು ಸಂಸ್ಕರಣಾ ಬೇಡಿಕೆ'], easyCare:['Simple to manage','ಸರಳ ನಿರ್ವಹಣೆ'] },
+  con: { volatile:['Price swings','ಬೆಲೆ ಏರಿಳಿತ'], perishable:['Spoils quickly after harvest','ಕೊಯ್ಲಿನ ನಂತರ ಬೇಗ ಹಾಳಾಗುತ್ತದೆ'], highCapital:['High capital needed','ಹೆಚ್ಚು ಬಂಡವಾಳ ಬೇಕು'], longCycle:['Long crop cycle','ದೀರ್ಘ ಅವಧಿಯ ಬೆಳೆ'], labour:['Labour-intensive','ಹೆಚ್ಚು ಕೂಲಿ ಶ್ರಮ'], diseaseRisk:['Disease and pest risk','ರೋಗ ಮತ್ತು ಕೀಟ ಅಪಾಯ'], waterHungry:['High water need','ಹೆಚ್ಚು ನೀರು ಬೇಕು'], rainDependent:['Yield depends on rainfall','ಇಳುವರಿ ಮಳೆಯನ್ನು ಅವಲಂಬಿಸಿದೆ'], lowMargin:['Lower margin per hectare','ಹೆಕ್ಟೇರ್‌ಗೆ ಕಡಿಮೆ ಲಾಭ'], gestation:['Years before full income','ಪೂರ್ಣ ಆದಾಯಕ್ಕೆ ವರ್ಷಗಳು ಬೇಕು'], humidSens:['Sensitive to high humidity','ಹೆಚ್ಚು ತೇವಾಂಶಕ್ಕೆ ಸಂವೇದನಶೀಲ'], pestRisk:['Pest pressure','ಕೀಟ ಬಾಧೆ'], transport:['Needs quick transport to market','ಮಾರುಕಟ್ಟೆಗೆ ತ್ವರಿತ ಸಾಗಣೆ ಬೇಕು'] }
+};
+const WEIGHTS = {
+  profit:   { roi:.35, res:.15, soil:.18, season:.15, water:.10, conf:.07 },
+  balanced: { roi:.25, res:.25, soil:.17, season:.15, water:.10, conf:.08 },
+  low_risk: { roi:.15, res:.35, soil:.18, season:.14, water:.10, conf:.08 }
+};
+const PRESETS = [
+  { d:'Bengaluru Rural', a:2, u:'acre', s:'Red Loam', i:'Drip', b:250000, se:'Kharif', tc:'tomato', o:'balanced' },
+  { d:'Kalaburagi', a:3, u:'acre', s:'Black Cotton', i:'Rainfed', b:150000, se:'Kharif', tc:'pigeonpea', o:'low_risk' },
+  { d:'Mandya', a:2.5, u:'acre', s:'Alluvial', i:'Canal', b:350000, se:'Kharif', tc:'sugarcane', o:'profit' },
+  { d:'Dakshina Kannada', a:2, u:'acre', s:'Laterite', i:'Rainfed', b:300000, se:'Kharif', tc:'arecanut', o:'balanced' }
+];
+
+/* ============================================================
+   STATE AND HELPERS
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const state = { lang:'en', options:null, cropMap:{}, distMap:{}, result:null, loading:false, seq:0, view:'inputs' };
+
+function t(key, ...a) { const v = (T[state.lang] && T[state.lang][key] !== undefined) ? T[state.lang][key] : T.en[key]; return typeof v === 'function' ? v(...a) : (v === undefined ? key : v); }
+const L = pair => pair ? pair[state.lang === 'kn' ? 1 : 0] : '';
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt = n => Number(n).toLocaleString('en-IN');
+const money = n => (n < 0 ? '−' : '') + t('rs') + ' ' + fmt(Math.abs(Math.round(n)));
+const sgnMoney = n => (n > 0 ? '+' : n < 0 ? '−' : '') + t('rs') + ' ' + fmt(Math.abs(Math.round(n)));
+const sgn = (n, suffix) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + (suffix || '');
+const cls = n => n > 0 ? 'pos' : n < 0 ? 'neg' : '';
+const cropName = id => { const c = state.cropMap[id]; return c ? (state.lang === 'kn' ? c.kn : c.name) : id; };
+const distLabel = name => { const d = state.distMap[name]; return d && state.lang === 'kn' ? d.kn : name; };
+const tagText = (kind, k) => L(TAGS[kind][k]) || k;
+const monthLabel = s => { const p = String(s || '').split(' '); return (MON[p[0]] ? L(MON[p[0]]) : p[0]) + (p[1] ? ' ' + p[1] : ''); };
+const monthList = arr => (arr || []).map(m => L(MON[m])).join(', ');
+const riskBadge = r => '<span class="badge ' + (r === 'High' ? 'b-r' : r === 'Medium' ? 'b-a' : 'b-g') + '">' + L(RISK[r]) + '</span>';
+const flagText = f => t('f_' + f);
+
+function fillSelect(id, items, prev) {
+  const el = $(id); if (!el) return;
+  const keep = prev !== undefined ? prev : el.value;
+  el.innerHTML = items.map(i => '<option value="' + esc(i.v) + '">' + esc(i.l) + '</option>').join('');
+  el.value = items.some(i => i.v === keep) ? keep : (items[0] ? items[0].v : '');
+}
+
+function applyStatic() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = t(el.getAttribute('data-i18n')); if (typeof v === 'string') el.textContent = v; });
+}
+
+/* ============================================================
+   FORM
+   ============================================================ */
+function populateSelects() {
+  const o = state.options; if (!o) return;
+  fillSelect('district', o.districts.map(d => ({ v:d.name, l:distLabel(d.name) })));
+  fillSelect('areaUnit', [{ v:'acre', l:t('acre') }, { v:'ha', l:t('hectare') }]);
+  fillSelect('soilType', o.soils.map(s => ({ v:s, l:L(SOIL[s]) || s })));
+  fillSelect('irrigationType', o.irrigationTypes.map(s => ({ v:s, l:L(IRR[s]) || s })));
+  fillSelect('season', o.seasons.map(s => ({ v:s, l:L(SEAS[s]) || s })));
+  fillSelect('objective', o.objectives.map(s => ({ v:s, l:L(OBJ[s]) || s })));
+  const sorted = o.crops.slice().sort((a, b) => a.cat.localeCompare(b.cat) || a.name.localeCompare(b.name));
+  fillSelect('tradOther', sorted.map(c => ({ v:c.id, l:'[' + L(CAT[c.cat]) + '] ' + cropName(c.id) })));
+  fillTrad();
+  const wrap = $('presets');
+  wrap.innerHTML = PRESETS.map((p, i) => '<button class="chip" data-preset="' + i + '">' + esc(distLabel(p.d)) + ' · ' + esc(cropName(p.tc)) + ' · ' + esc(L(IRR[p.i])) + '</button>').join('');
+}
+
+/* Traditional-crop dropdown follows the selected district */
+function fillTrad(prefer) {
+  const d = state.distMap[$('district').value]; if (!d) return;
+  const items = d.trad.map(id => ({ v:id, l:cropName(id) })).concat([{ v:'__other', l:t('other_opt') }]);
+  fillSelect('traditionalCrop', items, prefer);
+  $('tradOtherWrap').style.display = $('traditionalCrop').value === '__other' ? '' : 'none';
+  $('tradHint').textContent = t('trad_hint') + ' ' + d.trad.map(cropName).join(', ');
+}
+
+function formValues() {
+  const tc = $('traditionalCrop').value;
+  return {
+    district: $('district').value,
+    landArea: parseFloat($('landArea').value) || 0,
+    areaUnit: $('areaUnit').value,
+    soilType: $('soilType').value,
+    irrigationType: $('irrigationType').value,
+    budget: parseFloat($('budget').value) || 0,
+    season: $('season').value,
+    traditionalCrop: tc === '__other' ? $('tradOther').value : tc,
+    objective: $('objective').value
+  };
+}
+
+function onDistrictChange() {
+  const d = state.distMap[$('district').value]; if (!d) return;
+  $('soilType').value = d.soil;           // soil follows the district; farmer may override
+  fillTrad(d.trad[0]);
+  runAdvisor();
+}
+
+function applyPreset(i) {
+  const p = PRESETS[i];
+  $('district').value = p.d;
+  fillTrad(p.tc);
+  $('landArea').value = p.a; $('areaUnit').value = p.u; $('soilType').value = p.s; $('irrigationType').value = p.i;
+  $('budget').value = p.b; $('season').value = p.se; $('objective').value = p.o;
+  runAdvisor();
+}
+
+/* ============================================================
+   API
+   ============================================================ */
+async function loadOptions() {
+  try {
+    const r = await fetch(API_BASE + '/advisor/options');
+    state.options = await r.json();
+    state.cropMap = {}; state.options.crops.forEach(c => { state.cropMap[c.id] = c; });
+    state.distMap = {}; state.options.districts.forEach(d => { state.distMap[d.name] = d; });
+  } catch (e) { alert(t('err_backend')); return; }
+  populateSelects();
+  if (state.distMap['Bengaluru Rural']) $('district').value = 'Bengaluru Rural';
+  const d = state.distMap[$('district').value];
+  if (d) { $('soilType').value = d.soil; fillTrad(d.trad[0]); }
+  renderAll();
+  runAdvisor();
+}
+
+async function runAdvisor() {
+  const my = ++state.seq;
+  state.loading = true; renderTop();
+  try {
+    const r = await fetch(API_BASE + '/advisor', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(formValues()) });
+    const d = await r.json();
+    if (my !== state.seq) return;                 // a newer request replaced this one
+    state.loading = false;
+    if (d.status !== 'OK') { renderTop(); alert(t('err_backend')); return; }
+    state.result = d;
+    renderAll();
+  } catch (e) {
+    if (my !== state.seq) return;
+    state.loading = false; renderTop(); alert(t('err_backend'));
+  }
+}
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+function pctBar(p) { const c = p >= 80 ? '' : p >= 60 ? 'mid' : 'low'; return '<div class="bar ' + c + '"><span style="width:' + p + '%"></span></div><b>' + p + '%</b>'; }
+
+function renderTop() {
+  const d = state.result, box = $('climateBox'), kp = $('kpiBox');
+  if (!d) { box.innerHTML = '<p class="muted">' + (state.loading ? t('loading') : '') + '</p>'; kp.innerHTML = ''; return; }
+  const c = d.climate, s = c.season, z = state.distMap[d.input.district];
+  const tile = (k, v, sub) => '<div class="tile"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="s">' + (sub || '') + '</div></div>';
+  box.innerHTML =
+    '<h3>' + t('cl_title') + ' · ' + esc(distLabel(d.input.district)) + (state.loading ? ' …' : '') + '</h3>' +
+    '<div class="tiles">' +
+      tile(t('cl_temp'), s.tempC + ' °C', t('cl_annual') + ' ' + c.annual.tempC + ' °C') +
+      tile(t('cl_hum'), s.humidityPct + ' %', t('cl_annual') + ' ' + c.annual.humidityPct + ' %') +
+      tile(t('cl_rain'), fmt(c.annual.rainfallMm) + ' mm', L(SEAS[s.name])) +
+      tile(t('cl_soil'), esc(L(SOIL[d.district.soil]) || d.district.soil), '') +
+      tile(t('cl_zone'), esc(L(ZONE[d.district.zone])), '') +
+    '</div>' +
+    '<p class="muted">' + t('cl_src') + ': ' + t(c.live ? 'src_live' : 'src_sample') + '. ' + t('cl_note') + '</p>';
+  const top = d.topRecommendations[0];
+  kp.innerHTML = '<div class="tiles">' +
+    tile(t('kpi_top'), top ? esc(cropName(top.id)) : '—', top ? top.climate.matchPct + '% ' + t('kpi_match') : '') +
+    tile(t('kpi_feasible'), d.feasibleCount + ' / ' + d.totalEvaluated, '') +
+    tile(t('kpi_area'), d.input.areaHa, '') +
+    tile(t('kpi_budget'), money(d.input.budget), '') + '</div>';
+}
+
+function reasonsFor(x) {
+  const r = [];
+  if (x.climate.matchPct >= 90) r.push(t('why_climate', x.climate.matchPct));
+  if (x.expected.roiPercent > 0) r.push(t('why_roi', x.expected.roiPercent));
+  if (x.mandi.local) r.push(t('why_mandi', x.mandi.hub));
+  if (x.criteria.resilience >= 0.6) r.push(t('why_resil'));
+  (x.pro || []).slice(0, 2).forEach(k => r.push(tagText('pro', k)));
+  return r;
+}
+function warningsFor(x) {
+  const w = x.climate.flags.map(flagText);
+  if (x.scenarios.pessimistic.profit < 0) w.push(t('w_loss'));
+  if (x.budgetPct >= 90) w.push(t('w_budget'));
+  if (!x.mandi.local) w.push(t('w_mandi_far', x.mandi.hub));
+  (x.con || []).slice(0, 3).forEach(k => w.push(tagText('con', k)));
+  return w;
+}
+
+function cropCard(x, rank, extra) {
+  const e = x.expected, m = x.market;
+  return '<div class="crop">' +
+    '<h3><span>' + (rank ? '#' + rank + ' ' : '') + esc(cropName(x.id)) + '</span>' + riskBadge(x.riskLevel) + '</h3>' +
+    '<div class="cat">' + esc(L(CAT[x.cat])) + ' · ' + t('score') + ' ' + Math.round(x.score * 100) + '</div>' +
+    (extra || '') +
+    '<div class="sec">' + t('m_match') + '</div>' + pctBar(x.climate.matchPct) +
+    '<div class="grid2">' +
+      '<div>' + t('m_profit') + '<b class="' + cls(e.profit) + '">' + money(e.profit) + '</b></div>' +
+      '<div>' + t('m_roi') + '<b>' + e.roiPercent + '%</b></div>' +
+      '<div>' + t('m_rev') + '<b>' + money(e.revenue) + '</b></div>' +
+      '<div>' + t('m_cost') + '<b>' + money(e.cost) + '</b></div>' +
+      '<div>' + t('m_yield') + '<b>' + e.yieldQPerHa + ' ' + t('q_ha') + '</b></div>' +
+      '<div>' + t('m_be') + '<b>' + money(e.breakEvenPerQuintal) + t('per_q') + '</b></div>' +
+      '<div>' + t('m_pess') + '<b class="' + cls(x.scenarios.pessimistic.profit) + '">' + money(x.scenarios.pessimistic.profit) + '</b></div>' +
+      '<div>' + t('m_opt') + '<b>' + money(x.scenarios.optimistic.profit) + '</b></div>' +
+    '</div>' +
+    '<div class="muted">' + t('m_sow') + ': ' + monthList(m.sowMonths) + ' · ' + t('m_harv') + ': ' + monthList(m.harvestMonths) + ' · ' + t('m_best') + ': ' + esc(monthLabel(m.bestSellMonth)) + '</div>' +
+    '<div class="sec">' + t('why') + '</div><ul class="l">' + reasonsFor(x).map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' +
+    '<div class="sec">' + t('watch') + '</div><ul class="l warn">' + warningsFor(x).map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' +
+  '</div>';
+}
+
+function renderRanked() {
+  const d = state.result, el = $('rankedBody'); if (!d) { el.innerHTML = ''; return; }
+  if (!d.topRecommendations.length) { el.innerHTML = '<p>' + t('none') + '</p>'; return; }
+  el.innerHTML = (d.relaxed ? '<div class="note">' + t('relaxed') + '</div>' : '') +
+    '<div class="cards">' + d.topRecommendations.map((x, i) => cropCard(x, i + 1)).join('') + '</div>';
+}
+
+function renderCompare() {
+  const d = state.result, el = $('compareBody'); if (!d) { el.innerHTML = ''; return; }
+  const tr = d.comparison.traditional;
+  const cols = [{ c:tr, trad:true }].concat(d.comparison.alternatives.map(a => ({ c:a.crop, delta:a.delta })));
+  const mandiTxt = c => c.mandi.local ? t('mandi_local', distLabel(c.mandi.hub)) : t('mandi_far', distLabel(c.mandi.hub));
+  const dc = (col, fn) => col.trad ? '—' : fn(col.delta);
+  const rows = [
+    [t('r_match'),  col => pctBar(col.c.climate.matchPct)],
+    [t('r_temp'),   col => col.c.climate.localTemp + ' °C ' + t('vs') + ' ' + col.c.climate.tempOpt[0] + '–' + col.c.climate.tempOpt[1] + ' °C'],
+    [t('r_hum'),    col => col.c.climate.localHum + ' % ' + t('vs') + ' ≤ ' + col.c.climate.humMax + ' %'],
+    [t('r_soil'),   col => (col.c.climate.soilOk ? '✓ ' + t('soil_yes') : '✗ ' + t('soil_no')) + ' (' + col.c.climate.soilPct + '%)'],
+    [t('r_yield'),  col => col.c.expected.yieldQPerHa + (col.trad ? '' : ' <small class="' + cls(col.delta.yieldQ) + '">' + sgn(col.delta.yieldQ) + '</small>')],
+    [t('r_mandi'),  col => money(col.c.mandi.pricePerQuintal) + '<small>' + esc(mandiTxt(col.c)) + '</small>'],
+    [t('r_adv'),    col => '<span class="' + cls(col.c.mandi.advantagePct) + '">' + sgn(col.c.mandi.advantagePct, '%') + '</span>'],
+    [t('r_net'),    col => '<b class="' + cls(col.c.expected.profit) + '">' + money(col.c.expected.profit) + '</b>'],
+    [t('r_diff'),   col => dc(col, dl => '<b class="' + cls(dl.profit) + '">' + sgnMoney(dl.profit) + '</b>')],
+    [t('r_roi'),    col => col.c.expected.roiPercent + '%' + (col.trad ? '' : ' <small class="' + cls(col.delta.roiPct) + '">' + sgn(col.delta.roiPct, ' ' + t('pts')) + '</small>')],
+    [t('r_be'),     col => money(col.c.expected.breakEvenPerQuintal)],
+    [t('r_pess'),   col => '<span class="' + cls(col.c.scenarios.pessimistic.profit) + '">' + money(col.c.scenarios.pessimistic.profit) + '</span>'],
+    [t('r_down'),   col => dc(col, dl => '<b class="' + cls(dl.downsidePts) + '">' + sgn(dl.downsidePts, ' ' + t('pts')) + '</b>')],
+    [t('r_risk'),   col => riskBadge(col.c.riskLevel)],
+    [t('r_flags'),  col => col.c.climate.flags.length ? col.c.climate.flags.map(f => '• ' + esc(flagText(f))).join('<br>') : t('no_flags')]
+  ];
+  const head = '<tr><th></th>' + cols.map(col =>
+    '<th>' + esc(cropName(col.c.id)) + '<br><span class="badge ' + (col.trad ? 'b-a' : 'b-g') + '">' + (col.trad ? t('trad_tag') : t('alt_tag')) + '</span></th>').join('') + '</tr>';
+  el.innerHTML = '<h2>' + t('cmp_title') + '</h2><p class="muted">' + t('cmp_sub') + ' ' + esc(distLabel(d.input.district)) + ' · ' + esc(L(SEAS[d.input.season])) + '</p>' +
+    '<div class="tw"><table>' + head + rows.map(r => '<tr><th>' + r[0] + '</th>' + cols.map(col => '<td>' + r[1](col) + '</td>').join('') + '</tr>').join('') + '</table></div>' +
+    '<p class="muted">' + t('mandi_note') + '</p>';
+}
+
+function renderAlt() {
+  const d = state.result, el = $('altBody');
+  $('altTitle').textContent = t('alt_title', d ? distLabel(d.input.district) : '');
+  if (!d) { el.innerHTML = ''; return; }
+  if (!d.alternatives.length) { el.innerHTML = '<p>' + t('alt_empty') + '</p>'; return; }
+  const anyBeats = d.alternatives.some(a => a.outperforms);
+  el.innerHTML = '<p class="muted">' + t('alt_sub') + '</p>' + (anyBeats ? '' : '<div class="note">' + t('alt_none') + '</div>') +
+    '<div class="cards">' + d.alternatives.map((a, i) => {
+      const extra = '<div class="note" style="margin:8px 0"><b class="' + cls(a.delta.profit) + '">' + (a.outperforms ? t('alt_beats') + ' ' : '') + sgnMoney(a.delta.profit) + '</b> · ' +
+        t('r_roi') + ' <span class="' + cls(a.delta.roiPct) + '">' + sgn(a.delta.roiPct, ' ' + t('pts')) + '</span> · ' +
+        t('r_down') + ' <span class="' + cls(a.delta.downsidePts) + '">' + sgn(a.delta.downsidePts, ' ' + t('pts')) + '</span></div>';
+      return cropCard(a.crop, i + 1, extra);
+    }).join('') + '</div>';
+}
+
+/* What-if */
+function renderWhatIf() {
+  const d = state.result; const sel = $('wiCrop');
+  if (!d) { $('wiResult').innerHTML = ''; return; }
+  const ids = []; d.topRecommendations.forEach(x => ids.push(x.id));
+  const trid = d.comparison.traditional.id; if (!ids.includes(trid)) ids.unshift(trid);
+  fillSelect('wiCrop', ids.map(id => ({ v:id, l:cropName(id) })), sel.value);
+  renderWhatIfResult();
+}
+function renderWhatIfResult() {
+  const d = state.result; if (!d) return;
+  const id = $('wiCrop').value;
+  const x = d.topRecommendations.concat([d.comparison.traditional]).find(c => c.id === id); if (!x) return;
+  const p = +$('wiPrice').value / 100, y = +$('wiYield').value / 100, c = +$('wiCost').value / 100;
+  $('wiPriceV').textContent = sgn(p * 100, '%'); $('wiYieldV').textContent = sgn(y * 100, '%'); $('wiCostV').textContent = sgn(c * 100, '%');
+  const e = x.expected;
+  const prod = e.productionQuintal * (1 + y), price = e.pricePerQuintal * (1 + p);
+  const rev = prod * price, cost = e.cost * (1 + c), profit = rev - cost;
+  const be = prod ? cost / prod : 0, roi = cost ? profit / cost * 100 : 0;
+  const row = (k, a, b, isMoney) => '<tr><th>' + k + '</th><td>' + a + '</td><td>' + b + '</td></tr>';
+  $('wiResult').innerHTML = '<div class="tw"><table><tr><th></th><th>' + t('wi_base') + '</th><th>' + t('wi_now') + '</th></tr>' +
+    row(t('m_rev'), money(e.revenue), money(rev)) + row(t('m_cost'), money(e.cost), money(cost)) +
+    row(t('m_profit'), '<b class="' + cls(e.profit) + '">' + money(e.profit) + '</b>', '<b class="' + cls(profit) + '">' + money(profit) + '</b>') +
+    row(t('m_roi'), e.roiPercent + '%', (Math.round(roi * 10) / 10) + '%') +
+    row(t('m_be'), money(e.breakEvenPerQuintal) + t('per_q'), money(be) + t('per_q')) + '</table></div>';
+}
+
+/* Calendar */
+function renderCalendar() {
+  const el = $('calBody'); if (!state.options) { el.innerHTML = ''; return; }
+  const crops = state.options.crops.slice().sort((a, b) => a.cat.localeCompare(b.cat) || a.name.localeCompare(b.name));
+  el.innerHTML = '<p class="legend"><span class="sow" style="background:#bbf7d0">' + t('cal_sow') + '</span><span style="background:#fde68a">' + t('cal_harv') + '</span><span style="background:#fdba74">' + t('cal_both') + '</span></p>' +
+    '<div class="tw"><table><tr><th>' + t('cal_crop') + '</th>' + MONTHS.map(m => '<th>' + L(MON[m]) + '</th>').join('') + '</tr>' +
+    crops.map(c => '<tr><td>' + esc(cropName(c.id)) + '<small>' + esc(L(CAT[c.cat])) + '</small></td>' + MONTHS.map(m => {
+      const s = c.sow.includes(m), h = c.harvest.includes(m);
+      return '<td class="' + (s && h ? 'both' : s ? 'sow' : h ? 'har' : '') + '"></td>';
+    }).join('') + '</tr>').join('') + '</table></div>';
+}
+
+/* Schemes */
+function renderSchemes() {
+  const d = state.result, el = $('schemeBody');
+  const list = ['sc_pmkisan', 'sc_pmfby', 'sc_kcc'];
+  if (d) {
+    const tc = state.cropMap[d.comparison.traditional.id];
+    const picks = d.topRecommendations.map(x => state.cropMap[x.id]).concat(tc ? [tc] : []).filter(Boolean);
+    if (picks.some(c => ['Pulses', 'Cereals', 'Oilseeds'].includes(c.cat))) list.push('sc_msp');
+    if (picks.some(c => c.hort)) list.push('sc_midh');
+    if (['Drip', 'Sprinkler'].includes(d.input.irrigationType) || picks.some(c => c.irrigation.some(i => ['Drip', 'Sprinkler'].includes(i)))) list.push('sc_pmksy');
+  }
+  el.innerHTML = '<div class="cards">' + list.map(k => '<div class="crop"><h3>' + esc(T[state.lang][k][0]) + '</h3><p>' + esc(T[state.lang][k][1]) + '</p></div>').join('') + '</div><p class="muted">' + t('sc_note') + '</p>';
+}
+
+/* Objectives */
+function renderObjectives() {
+  const el = $('objBody');
+  const keys = ['roi', 'res', 'soil', 'season', 'water', 'conf'];
+  el.innerHTML = '<div class="tw"><table><tr><th>' + t('obj_goal') + '</th>' + keys.map(k => '<th>' + t('crit_' + k) + '</th>').join('') + '</tr>' +
+    Object.keys(WEIGHTS).map(o => '<tr><th>' + L(OBJ[o]) + '</th>' + keys.map(k => '<td>' + Math.round(WEIGHTS[o][k] * 100) + '%</td>').join('') + '</tr>').join('') + '</table></div>' +
+    '<h3 style="margin-top:14px">' + t('obj_how') + '</h3><ul class="l">' + T[state.lang].obj_text.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>';
+}
+
+/* Registry */
+function renderRegistry() {
+  const el = $('regBody'); if (!state.options) { el.innerHTML = ''; return; }
+  const crops = state.options.crops.slice().sort((a, b) => a.cat.localeCompare(b.cat) || a.name.localeCompare(b.name));
+  el.innerHTML = '<p class="muted">' + t('reg_note') + '</p><div class="tw"><table><tr>' +
+    ['c_crop', 'c_cat', 'c_yield', 'c_cost', 'c_price', 'c_season', 'c_soil', 'c_temp'].map(k => '<th>' + t(k) + '</th>').join('') + '</tr>' +
+    crops.map(c => '<tr><td>' + esc(cropName(c.id)) + '</td><td>' + esc(L(CAT[c.cat])) + '</td><td>' + c.yld + '</td><td>' + fmt(c.cost) + '</td><td>' + fmt(c.price) + '</td><td>' +
+      esc(c.seasons.map(s => L(SEAS[s]).split(' (')[0]).join(', ')) + '</td><td>' + esc(c.soils.map(s => L(SOIL[s])).join(', ')) + '</td><td>' + c.temp[0] + '–' + c.temp[1] + '</td></tr>').join('') +
+    '</table></div>';
+}
+
+function renderCharts() { if (state.result && typeof window.renderDashboard === 'function') window.renderDashboard(state.result, state.lang, cropName); }
+
+function renderAll() {
+  applyStatic();
+  updateViewTitle();
+  renderTop(); renderRanked(); renderCompare(); renderAlt(); renderWhatIf(); renderCalendar(); renderSchemes(); renderObjectives(); renderRegistry();
+  if (state.view === 'charts') renderCharts();
+}
+
+function setMenu(open) {
+  document.body.classList.toggle('menu-open', open);
+  $('burger').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function updateViewTitle() { $('viewTitle').textContent = t('nav_' + state.view); }
+
+function showView(v) {
+  state.view = v;
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('#nav .item').forEach(b => b.classList.toggle('on', b.getAttribute('data-view') === v));
+  updateViewTitle();
+  window.scrollTo(0, 0);
+  if (v === 'charts') renderCharts();   // draw only when visible so canvases have a size
+}
+
+function setLang(l) {
+  state.lang = l;
+  document.documentElement.lang = l === 'kn' ? 'kn' : 'en';
+  $('lang-en').classList.toggle('on', l === 'en'); $('lang-kn').classList.toggle('on', l === 'kn');
+  populateSelects(); renderAll();
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+$('lang-en').addEventListener('click', () => setLang('en'));
+$('lang-kn').addEventListener('click', () => setLang('kn'));
+$('printBtn').addEventListener('click', () => window.print());
+$('burger').addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+$('navClose').addEventListener('click', () => setMenu(false));
+$('navOverlay').addEventListener('click', () => setMenu(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+$('nav').addEventListener('click', e => {
+  const b = e.target.closest('.item');
+  if (b && b.getAttribute('data-view')) { showView(b.getAttribute('data-view')); setMenu(false); }
+});
+$('district').addEventListener('change', onDistrictChange);
+$('traditionalCrop').addEventListener('change', () => { $('tradOtherWrap').style.display = $('traditionalCrop').value === '__other' ? '' : 'none'; });
+$('runBtn').addEventListener('click', runAdvisor);
+$('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyPreset(+b.getAttribute('data-preset')); });
+['wiCrop', 'wiPrice', 'wiYield', 'wiCost'].forEach(id => $(id).addEventListener('input', renderWhatIfResult));
+$('wiCrop').addEventListener('change', renderWhatIfResult);
+
+applyStatic();
+loadOptions();
+</script>
 </body>
-
 </html>

@@ -1,5 +1,5 @@
 {
-  "name": "agriinsight",
+  "name": "farmprofit_ai",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -8,16 +8,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/harinath408962/AgriInsight.git"
+    "url": "git+https://github.com/harinath408962/farmprofit_ai.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/harinath408962/AgriInsight/issues"
+    "url": "https://github.com/harinath408962/farmprofit_ai/issues"
   },
-  "homepage": "https://github.com/harinath408962/AgriInsight#readme",
+  "homepage": "https://github.com/harinath408962/farmprofit_ai#readme",
   "dependencies": {
     "axios": "^1.13.2",
     "cors": "^2.8.5",
